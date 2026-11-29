@@ -9,6 +9,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const hero = document.querySelector(".hero");
   if (hero) initHero(hero, reduceMotion);
 
+  initWorkList();
   initScrollReveal(reduceMotion);
 });
 
@@ -152,5 +153,122 @@ function initNav() {
   // Reset if the window is resized back to desktop width
   window.matchMedia("(min-width: 901px)").addEventListener("change", (e) => {
     if (e.matches) setOpen(false);
+  });
+}
+
+/* Work page: expanding rows and a preview image that follows the mouse */
+function initWorkList(reduceMotion) {
+  const items = document.querySelectorAll(".work-item");
+  if (!items.length) return;
+
+  let preview = null;   // created below, only on devices with a mouse
+
+  // Open and close each row
+  items.forEach((item) => {
+    const button = item.querySelector(".work-toggle");
+    button.addEventListener("click", () => {
+      const open = button.getAttribute("aria-expanded") !== "true";
+      button.setAttribute("aria-expanded", open);
+      item.classList.toggle("is-open", open);
+      if (open && preview) preview.classList.remove("is-visible");
+    });
+  });
+
+  // The floating preview only makes sense with a real mouse
+  const hasMouse = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  if (!hasMouse || reduceMotion) return;
+
+  preview = document.createElement("div");
+  preview.className = "work-preview";
+  preview.setAttribute("aria-hidden", "true");
+  const img = document.createElement("img");
+  img.alt = "";
+  preview.appendChild(img);
+  document.body.appendChild(preview);
+
+  let mouseX = 0, mouseY = 0;   // where the mouse is
+  let x = 0, y = 0;             // where the preview is
+  let frameId = null;
+
+  // Each frame, move the preview 15% of the way toward the mouse,
+  // which makes it glide and trail slightly behind
+  function follow() {
+    x += (mouseX - x) * 0.15;
+    y += (mouseY - y) * 0.15;
+    preview.style.translate = `${x}px ${y}px`;
+    frameId = requestAnimationFrame(follow);
+  }
+
+  items.forEach((item) => {
+    const src = item.dataset.preview;
+    if (!src) return;
+    const button = item.querySelector(".work-toggle");
+
+    button.addEventListener("mouseenter", (e) => {
+      if (item.classList.contains("is-open")) return;
+      img.src = src;
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      if (!frameId) {
+        x = mouseX;
+        y = mouseY;
+        frameId = requestAnimationFrame(follow);
+      }
+      preview.classList.add("is-visible");
+    });
+
+    button.addEventListener("mousemove", (e) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+    });
+
+    button.addEventListener("mouseleave", () => {
+      preview.classList.remove("is-visible");
+      cancelAnimationFrame(frameId);
+      frameId = null;
+    });
+  });
+}
+/* Work page: expanding rows and a direction-aware ink fill on hover */
+function initWorkList() {
+  const items = document.querySelectorAll(".work-item");
+  if (!items.length) return;
+
+  // Open and close each row
+  items.forEach((item) => {
+    const button = item.querySelector(".work-toggle");
+    button.addEventListener("click", () => {
+      const open = button.getAttribute("aria-expanded") !== "true";
+      button.setAttribute("aria-expanded", open);
+      item.classList.toggle("is-open", open);
+    });
+  });
+
+  // The ink fill only makes sense with a real mouse
+  const hasMouse = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  if (!hasMouse) return;
+
+  // Was the mouse in the top half or bottom half of the row?
+  function setSide(button, e) {
+    const rect = button.getBoundingClientRect();
+    const fromTop = e.clientY < rect.top + rect.height / 2;
+    button.classList.toggle("from-top", fromTop);
+    button.classList.toggle("from-bottom", !fromTop);
+  }
+
+  items.forEach((item) => {
+    const button = item.querySelector(".work-toggle");
+
+    // Ink floods in from the side the mouse entered
+    button.addEventListener("mouseenter", (e) => {
+      setSide(button, e);
+      button.classList.add("is-inked");
+    });
+
+    // Ink drains out the side the mouse left
+    button.addEventListener("mouseleave", (e) => {
+      setSide(button, e);
+      button.classList.remove("is-inked");
+    });
   });
 }
