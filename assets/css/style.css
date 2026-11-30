@@ -437,6 +437,152 @@ main { max-width: var(--max-width); margin: 0 auto; padding: 4rem 1.5rem; }
 }
 
 /* =========================================================
+   Resume page
+   ========================================================= */
+.resume { max-width: 900px; margin: 0 auto; }
+
+.resume-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 2px solid var(--ink);
+}
+.resume-header h1 { font-size: clamp(2.2rem, 5vw, 3.25rem); }
+.resume-header h1::after { content: "."; color: var(--gold); }
+
+.resume-title {
+  margin-top: 0.35rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--slate);
+}
+
+.resume-contact { list-style: none; text-align: right; font-size: 0.95rem; }
+.resume-contact a { text-decoration: none; }
+.resume-contact a:hover { text-decoration: underline; text-decoration-color: var(--gold); }
+
+.resume-download { margin-top: 1.5rem; }
+
+.resume-section { margin-top: 3rem; }
+.resume-section h2 {
+  font-size: 1.05rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  padding-bottom: 0.5rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid rgba(20, 33, 61, 0.2);
+}
+
+.resume-layout {
+  display: grid;
+  grid-template-columns: 2.2fr 1fr;
+  gap: 3rem;
+}
+
+.resume-entry { margin-bottom: 2.25rem; }
+.resume-dates {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--slate);
+}
+.resume-entry h3 { font-size: 1.25rem; margin: 0.25rem 0 0.75rem; }
+.resume-org {
+  display: block;
+  margin-top: 0.2rem;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--slate);
+}
+.resume-entry ul { padding-left: 1.1rem; }
+.resume-entry li { margin-bottom: 0.5rem; }
+.resume-entry li::marker { color: var(--gold); }
+
+.skills-list { list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.skills-list li {
+  font-size: 0.85rem;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(20, 33, 61, 0.15);
+  border-radius: 999px;
+  padding: 0.3rem 0.75rem;
+}
+
+@media (max-width: 760px) {
+  .resume-layout { grid-template-columns: 1fr; gap: 0; }
+  .resume-contact { text-align: left; }
+}
+
+/* Clean black-and-white version when someone prints the page */
+@media print {
+  .site-header, .site-footer, .resume-download { display: none; }
+  body { background: #fff; color: #000; }
+  main { padding: 0; }
+  .resume-section { margin-top: 1.5rem; }
+  .skills-list li { border: none; background: none; padding: 0; }
+  .skills-list li:not(:last-child)::after { content: ","; }
+}
+
+/* =========================================================
+   Capstone page
+   ========================================================= */
+.page-intro .btn { margin-top: 1.5rem; }
+
+.capstone-shot { margin: 3rem 0 0; }
+.capstone-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+  border: 1px solid rgba(20, 33, 61, 0.15);
+  box-shadow: 0 20px 40px rgba(11, 20, 38, 0.15);
+}
+
+.capstone-layout {
+  display: grid;
+  grid-template-columns: 2.2fr 1fr;
+  gap: 4rem;
+  margin-top: 3.5rem;
+}
+
+.capstone-body section { margin-bottom: 2.5rem; }
+.capstone-body h2 { font-size: 1.6rem; margin-bottom: 0.75rem; }
+.capstone-body h2::after { content: "."; color: var(--gold); }
+.capstone-body p { font-size: 1.05rem; margin-bottom: 1rem; }
+
+/* Project details sidebar */
+.capstone-facts {
+  position: sticky;
+  top: 100px;
+  align-self: start;
+  border-top: 2px solid var(--ink);
+  padding-top: 1.25rem;
+}
+.capstone-facts dt {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--slate);
+}
+.capstone-facts dd {
+  color: var(--ink);
+  margin-bottom: 1.25rem;
+}
+.capstone-facts a { text-decoration-color: var(--gold); }
+
+@media (max-width: 760px) {
+  .capstone-layout { grid-template-columns: 1fr; gap: 1rem; }
+  .capstone-facts { position: static; order: -1; }
+}
+
+/* =========================================================
    Mobile (760px and below): stacked layouts
    ========================================================= */
 @media (max-width: 760px) {
