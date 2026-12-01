@@ -583,6 +583,60 @@ main { max-width: var(--max-width); margin: 0 auto; padding: 4rem 1.5rem; }
 }
 
 /* =========================================================
+   Cover letter page
+   ========================================================= */
+.letter {
+  max-width: 760px;
+  margin-top: 2.5rem;
+  padding: clamp(1.75rem, 5vw, 3.5rem);
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid rgba(20, 33, 61, 0.12);
+  border-radius: var(--radius);
+  box-shadow: 0 20px 40px rgba(11, 20, 38, 0.08);
+}
+
+.letter-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  padding-bottom: 1.25rem;
+  margin-bottom: 2rem;
+  border-bottom: 2px solid var(--ink);
+}
+.letter .letter-name {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  color: var(--ink);
+}
+.letter-name::after { content: "."; color: var(--gold); }
+.letter .letter-contact { text-align: right; font-size: 0.95rem; }
+.letter-contact a { text-decoration-color: var(--gold); }
+
+.letter p { font-size: 1.05rem; margin-bottom: 1.25rem; }
+
+.letter .letter-closing { margin-top: 2rem; margin-bottom: 0; }
+.letter .letter-signature {
+  font-family: var(--font-script);
+  font-size: 2.75rem;
+  line-height: 1.1;
+  color: var(--ink);
+  margin-bottom: 0.25rem;
+}
+.letter .letter-typed-name { font-weight: 600; color: var(--ink); }
+
+@media (max-width: 760px) {
+  .letter .letter-contact { text-align: left; }
+}
+
+@media print {
+  .site-header, .site-footer, .page-intro { display: none; }
+  body { background: #fff; }
+  .letter { box-shadow: none; border: none; background: none; padding: 0; }
+}
+
+/* =========================================================
    Mobile (760px and below): stacked layouts
    ========================================================= */
 @media (max-width: 760px) {
