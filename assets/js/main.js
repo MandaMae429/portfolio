@@ -26,8 +26,11 @@ function initHero(hero, reduceMotion) {
   flourish.style.strokeDasharray = flourishLength;
   flourish.style.strokeDashoffset = flourishLength;
 
-  // Start the headline reveal right away
-  requestAnimationFrame(() => hero.classList.add("is-ready"));
+  // Start the headline reveal. Waiting two frames lets the browser paint the
+  // hidden starting state first, so the lines actually animate in.
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => hero.classList.add("is-ready"));
+  });
 
   if (reduceMotion) {
     reveal.setAttribute("width", "100%");
@@ -41,8 +44,6 @@ function initHero(hero, reduceMotion) {
     reveal.setAttribute("x", box.x);
 
     setTimeout(() => {
-      // Step 1: write the name left to right
-      setTimeout(() => {
       // Step 1: write the name left to right
       animate(3200, (t) => {
         reveal.setAttribute("width", box.width * t);
@@ -58,18 +59,7 @@ function initHero(hero, reduceMotion) {
         }, () => nib.classList.remove("is-writing"));
       });
     }, 2800);
-        // Step 2: draw the flourish with the pen nib riding the tip
-        nib.classList.add("is-writing");
-        animate(1100, (t) => {
-          const drawn = flourishLength * t;
-          flourish.style.strokeDashoffset = flourishLength - drawn;
-          const point = flourish.getPointAtLength(drawn);
-          nib.setAttribute("cx", point.x);
-          nib.setAttribute("cy", point.y);
-        }, () => nib.classList.remove("is-writing"));
-      });
-    }, 1300);
-  };
+  });
 
   // Parallax: the signature drifts gently opposite the mouse
   hero.addEventListener("mousemove", (e) => {
@@ -82,7 +72,7 @@ function initHero(hero, reduceMotion) {
   hero.addEventListener("mouseleave", () => {
     svg.style.transform = "";
   });
-
+}
 
 /* Runs a frame-by-frame animation; update() receives eased progress from 0 to 1 */
 function animate(duration, update, done) {
@@ -156,79 +146,6 @@ function initNav() {
   });
 }
 
-/* Work page: expanding rows and a preview image that follows the mouse */
-function initWorkList(reduceMotion) {
-  const items = document.querySelectorAll(".work-item");
-  if (!items.length) return;
-
-  let preview = null;   // created below, only on devices with a mouse
-
-  // Open and close each row
-  items.forEach((item) => {
-    const button = item.querySelector(".work-toggle");
-    button.addEventListener("click", () => {
-      const open = button.getAttribute("aria-expanded") !== "true";
-      button.setAttribute("aria-expanded", open);
-      item.classList.toggle("is-open", open);
-      if (open && preview) preview.classList.remove("is-visible");
-    });
-  });
-
-  // The floating preview only makes sense with a real mouse
-  const hasMouse = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-  if (!hasMouse || reduceMotion) return;
-
-  preview = document.createElement("div");
-  preview.className = "work-preview";
-  preview.setAttribute("aria-hidden", "true");
-  const img = document.createElement("img");
-  img.alt = "";
-  preview.appendChild(img);
-  document.body.appendChild(preview);
-
-  let mouseX = 0, mouseY = 0;   // where the mouse is
-  let x = 0, y = 0;             // where the preview is
-  let frameId = null;
-
-  // Each frame, move the preview 15% of the way toward the mouse,
-  // which makes it glide and trail slightly behind
-  function follow() {
-    x += (mouseX - x) * 0.15;
-    y += (mouseY - y) * 0.15;
-    preview.style.translate = `${x}px ${y}px`;
-    frameId = requestAnimationFrame(follow);
-  }
-
-  items.forEach((item) => {
-    const src = item.dataset.preview;
-    if (!src) return;
-    const button = item.querySelector(".work-toggle");
-
-    button.addEventListener("mouseenter", (e) => {
-      if (item.classList.contains("is-open")) return;
-      img.src = src;
-      mouseX = e.clientX;
-      mouseY = e.clientY;
-      if (!frameId) {
-        x = mouseX;
-        y = mouseY;
-        frameId = requestAnimationFrame(follow);
-      }
-      preview.classList.add("is-visible");
-    });
-
-    button.addEventListener("mousemove", (e) => {
-      mouseX = e.clientX;
-      mouseY = e.clientY;
-    });
-
-    button.addEventListener("mouseleave", () => {
-      preview.classList.remove("is-visible");
-      cancelAnimationFrame(frameId);
-      frameId = null;
-    });
-  });
-}
 /* Work page: expanding rows and a direction-aware ink fill on hover */
 function initWorkList() {
   const items = document.querySelectorAll(".work-item");
